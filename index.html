@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>TicTacToe Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --bg-primary: #000000;
+  --bg-secondary: #0a0a0a;
+  --bg-card: #111111;
+  --bg-card2: #151515;
+  --bg-card3: #1a1a1a;
+  --border: #222222;
+  --border2: #2a2a2a;
+  --text-primary: #ffffff;
+  --text-secondary: #aaaaaa;
+  --text-muted: #555555;
+  --neon-x: #ff3b5c;
+  --neon-x-glow: rgba(255,59,92,0.4);
+  --neon-o: #00d4ff;
+  --neon-o-glow: rgba(0,212,255,0.4);
+  --neon-accent: #7c3aed;
+  --neon-accent-glow: rgba(124,58,237,0.4);
+  --neon-gold: #ffd700;
+  --neon-green: #00ff88;
+  --neon-green-glow: rgba(0,255,136,0.3);
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+  --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  --transition-slow: 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'Roboto',sans-serif;
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ══════════════════════════════════════
+   SCREENS
+══════════════════════════════════════ */
+.screen{
+  display:none;
+  min-height:100vh;
+  flex-direction:column;
+  align-items:center;
+}
+.screen.active{display:flex}
+
+/* ── SPLASH ── */
+#splash-screen{
+  justify-content:center;
+  background:var(--bg-primary);
+  position:relative;
+  overflow:hidden;
+}
+.splash-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 40%,rgba(124,58,237,0.15) 0%,transparent 70%);
+}
+.splash-content{
+  display:flex;flex-direction:column;align-items:center;
+  z-index:1;animation:splashIn 0.8s ease both;
+}
+.splash-icon{
+  width:100px;height:100px;
+  background:linear-gradient(135deg,#7c3aed,#4f46e5);
+  border-radius:var(--radius-xl);
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;margin-bottom:24px;
+  box-shadow:0 0 60px rgba(124,58,237,0.6);
+  animation:iconPulse 2s ease-in-out infinite;
+}
+.splash-title{
+  font-family:'Poppins',sans-serif;
+  font-size:32px;font-weight:800;letter-spacing:-0.5px;
+  background:linear-gradient(135deg,#fff 0%,#7c3aed 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.splash-sub{color:var(--text-secondary);font-size:14px;margin-top:8px;letter-spacing:2px;text-transform:uppercase}
+.splash-loader{
+  margin-top:48px;width:200px;height:3px;
+  background:var(--border);border-radius:var(--radius-full);overflow:hidden;
+}
+.splash-loader-bar{
+  height:100%;width:0;
+  background:linear-gradient(90deg,#7c3aed,#00d4ff);
+  border-radius:var(--radius-full);
+  animation:loadBar 2s ease forwards;
+}
+.splash-version{
+  position:absolute;bottom:24px;
+  color:var(--text-muted);font-size:12px;
+}
+
+/* ── HOME ── */
+#home-screen{
+  padding:0 16px 100px;
+  background:var(--bg-primary);
+  position:relative;overflow:hidden;
+}
+.home-header{
+  width:100%;max-width:420px;
+  padding:56px 0 32px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.home-logo{
+  display:flex;align-items:center;gap:12px;
+}
+.home-logo-icon{
+  width:42px;height:42px;
+  background:linear-gradient(135deg,#7c3aed,#4f46e5);
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+  box-shadow:0 0 20px rgba(124,58,237,0.4);
+}
+.home-logo-text{
+  font-family:'Poppins',sans-serif;
+  font-size:20px;font-weight:700;
+}
+.btn-icon{
+  width:42px;height:42px;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--text-secondary);
+  font-size:16px;transition:var(--transition);
+  position:relative;overflow:hidden;
+}
+.btn-icon:hover,.btn-icon:active{
+  color:var(--text-primary);border-color:var(--border2);
+  background:var(--bg-card2);
+}
+.home-hero{
+  width:100%;max-width:420px;
+  background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(0,212,255,0.08));
+  border:1px solid rgba(124,58,237,0.25);
+  border-radius:var(--radius-xl);
+  padding:32px 24px;
+  margin-bottom:24px;
+  position:relative;overflow:hidden;
+}
+.home-hero::before{
+  content:'';position:absolute;
+  top:-50%;right:-30%;
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(124,58,237,0.2),transparent 70%);
+  border-radius:50%;
+}
+.home-hero-title{
+  font-family:'Poppins',sans-serif;
+  font-size:28px;font-weight:800;
+  line-height:1.2;margin-bottom:8px;
+}
+.home-hero-title span{
+  background:linear-gradient(135deg,#7c3aed,#00d4ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.home-hero-sub{color:var(--text-secondary);font-size:14px;margin-bottom:24px;line-height:1.5}
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  background:linear-gradient(135deg,#7c3aed,#4f46e5);
+  color:#fff;border:none;border-radius:var(--radius-full);
+  padding:14px 28px;font-size:15px;font-weight:600;
+  font-family:'Poppins',sans-serif;cursor:pointer;
+  transition:var(--transition);position:relative;overflow:hidden;
+  box-shadow:0 4px 20px rgba(124,58,237,0.4);
+}
+.btn-primary:hover,.btn-primary:active{
+  transform:translateY(-2px);
+  box-shadow:0 8px 30px rgba(124,58,237,0.6);
+}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--bg-card2);
+  color:var(--text-primary);
+  border:1px solid var(--border2);
+  border-radius:var(--radius-full);
+  padding:14px 28px;font-size:15px;font-weight:600;
+  font-family:'Poppins',sans-serif;cursor:pointer;
+  transition:var(--transition);
+}
+.btn-secondary:hover,.btn-secondary:active{
+  background:var(--bg-card3);border-color:var(--border);
+}
+.home-stats-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  width:100%;max-width:420px;margin-bottom:24px;
+}
+.stat-mini{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:16px 12px;text-align:center;
+}
+.stat-mini-val{
+  font-family:'Poppins',sans-serif;font-size:24px;font-weight:700;
+  margin-bottom:2px;
+}
+.stat-mini-lbl{color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:0.5px}
+.stat-mini-val.wins{color:var(--neon-green)}
+.stat-mini-val.losses{color:var(--neon-x)}
+.stat-mini-val.draws{color:var(--neon-o)}
+.home-menu{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+.menu-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:18px 20px;
+  display:flex;align-items:center;gap:16px;cursor:pointer;
+  transition:var(--transition);position:relative;overflow:hidden;
+}
+.menu-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent,rgba(255,255,255,0.03));
+  opacity:0;transition:var(--transition);
+}
+.menu-card:hover,.menu-card:active{
+  border-color:var(--border2);background:var(--bg-card2);
+  transform:translateY(-1px);
+}
+.menu-card:hover::after,.menu-card:active::after{opacity:1}
+.menu-card-icon{
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.menu-card-icon.purple{background:rgba(124,58,237,0.2);color:#a78bfa}
+.menu-card-icon.cyan{background:rgba(0,212,255,0.15);color:#00d4ff}
+.menu-card-icon.gold{background:rgba(255,215,0,0.15);color:#ffd700}
+.menu-card-icon.green{background:rgba(0,255,136,0.12);color:#00ff88}
+.menu-card-info{flex:1}
+.menu-card-title{font-family:'Poppins',sans-serif;font-size:15px;font-weight:600;margin-bottom:2px}
+.menu-card-sub{color:var(--text-muted);font-size:12px}
+.menu-card-arrow{color:var(--text-muted);font-size:14px}
+
+/* ── GAME MODE ── */
+#mode-screen{padding:0 16px 40px;background:var(--bg-primary)}
+.screen-header{
+  width:100%;max-width:420px;
+  padding:56px 0 24px;
+  display:flex;align-items:center;gap:16px;
+}
+.btn-back{
+  width:40px;height:40px;
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--text-secondary);font-size:16px;
+  transition:var(--transition);
+}
+.btn-back:hover,.btn-back:active{color:var(--text-primary);background:var(--bg-card2)}
+.screen-title{
+  font-family:'Poppins',sans-serif;font-size:22px;font-weight:700;
+}
+.mode-grid{
+  width:100%;max-width:420px;
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  margin-bottom:24px;
+}
+.mode-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-xl);padding:28px 16px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  cursor:pointer;transition:var(--transition);text-align:center;
+  position:relative;overflow:hidden;
+}
+.mode-card.selected,.mode-card:hover,.mode-card:active{
+  border-color:var(--neon-accent);
+  box-shadow:0 0 20px var(--neon-accent-glow);
+  background:var(--bg-card2);
+}
+.mode-card-icon{
+  width:64px;height:64px;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+}
+.mode-card-icon.vs{background:rgba(255,59,92,0.15)}
+.mode-card-icon.ai{background:rgba(124,58,237,0.15)}
+.mode-card-title{font-family:'Poppins',sans-serif;font-size:14px;font-weight:600}
+.mode-card-sub{font-size:11px;color:var(--text-muted)}
+.diff-section{width:100%;max-width:420px;margin-bottom:24px}
+.diff-label{font-size:13px;color:var(--text-secondary);margin-bottom:12px;font-weight:500}
+.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.diff-btn{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-md);padding:12px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;transition:var(--transition);
+  font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;
+  color:var(--text-secondary);
+}
+.diff-btn.selected,.diff-btn:hover{border-color:var(--neon-accent);color:var(--text-primary);background:var(--bg-card2)}
+.diff-btn i{font-size:18px}
+.diff-btn.easy i{color:#00ff88}
+.diff-btn.medium i{color:#ffd700}
+.diff-btn.hard i{color:#ff3b5c}
+
+/* ── SETUP ── */
+#setup-screen{padding:0 16px 40px;background:var(--bg-primary)}
+.setup-players{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px;margin-bottom:24px}
+.player-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-xl);padding:20px;
+}
+.player-card-header{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+}
+.player-symbol{
+  width:40px;height:40px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:700;font-family:'Poppins',sans-serif;
+}
+.player-symbol.x{background:rgba(255,59,92,0.15);color:var(--neon-x)}
+.player-symbol.o{background:rgba(0,212,255,0.15);color:var(--neon-o)}
+.player-card-title{font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;color:var(--text-secondary)}
+.input-field{
+  width:100%;background:var(--bg-secondary);border:1px solid var(--border);
+  border-radius:var(--radius-md);padding:12px 16px;
+  color:var(--text-primary);font-family:'Roboto',sans-serif;font-size:15px;
+  outline:none;transition:var(--transition);margin-bottom:12px;
+}
+.input-field:focus{border-color:var(--neon-accent);box-shadow:0 0 0 3px var(--neon-accent-glow)}
+.input-field::placeholder{color:var(--text-muted)}
+.avatar-row{display:flex;gap:10px;flex-wrap:wrap}
+.avatar-btn{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--bg-secondary);border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;cursor:pointer;transition:var(--transition);
+}
+.avatar-btn.selected,.avatar-btn:hover{border-color:var(--neon-accent);transform:scale(1.1)}
+
+/* ══════════════════════════════════════
+   GAME SCREEN
+══════════════════════════════════════ */
+#game-screen{
+  padding:0 16px 40px;
+  background:var(--bg-primary);
+  position:relative;overflow:hidden;
+}
+.game-header{
+  width:100%;max-width:420px;
+  padding:48px 0 20px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.game-title{font-family:'Poppins',sans-serif;font-size:18px;font-weight:700}
+.game-actions{display:flex;gap:8px}
+
+/* TURN INDICATOR */
+.turn-indicator{
+  width:100%;max-width:420px;
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:14px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;
+}
+.turn-player{display:flex;align-items:center;gap:10px;flex:1}
+.turn-avatar{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.turn-info .turn-name{font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;line-height:1}
+.turn-info .turn-label{font-size:11px;color:var(--text-muted);margin-top:2px}
+.turn-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--neon-green);
+  box-shadow:0 0 8px var(--neon-green-glow);
+  animation:pulse 1.2s ease-in-out infinite;
+}
+.turn-dot.hidden{opacity:0}
+.turn-vs{
+  font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;
+  color:var(--text-muted);letter-spacing:1px;
+  padding:0 12px;
+}
+
+/* SCORE ROW */
+.score-row{
+  width:100%;max-width:420px;
+  display:grid;grid-template-columns:1fr auto 1fr;gap:12px;
+  margin-bottom:20px;align-items:center;
+}
+.score-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:14px;text-align:center;
+  transition:var(--transition);
+}
+.score-card.active-player{border-color:var(--neon-accent);box-shadow:0 0 15px var(--neon-accent-glow)}
+.score-card-name{font-size:11px;color:var(--text-muted);margin-bottom:4px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.score-card-val{font-family:'Poppins',sans-serif;font-size:28px;font-weight:800}
+.score-card-val.x{color:var(--neon-x)}
+.score-card-val.o{color:var(--neon-o)}
+.score-draw{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-md);padding:10px 14px;text-align:center;
+}
+.score-draw-lbl{font-size:10px;color:var(--text-muted)}
+.score-draw-val{font-family:'Poppins',sans-serif;font-size:18px;font-weight:700;color:var(--text-secondary)}
+
+/* GRID */
+.game-grid-wrap{
+  width:100%;max-width:420px;
+  display:flex;justify-content:center;
+  margin-bottom:20px;
+  position:relative;
+}
+.game-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  width:min(100%,360px);
+}
+.cell{
+  aspect-ratio:1;
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(32px,10vw,52px);
+  font-family:'Poppins',sans-serif;
+  font-weight:800;cursor:pointer;
+  transition:var(--transition);
+  position:relative;overflow:hidden;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.cell:hover:not(.taken){
+  background:var(--bg-card2);border-color:var(--border2);
+  transform:scale(1.03);
+}
+.cell.taken{cursor:default}
+.cell.x-cell{
+  color:var(--neon-x);
+  border-color:rgba(255,59,92,0.3);
+  background:rgba(255,59,92,0.05);
+  text-shadow:0 0 20px var(--neon-x-glow);
+  animation:cellPop 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.cell.o-cell{
+  color:var(--neon-o);
+  border-color:rgba(0,212,255,0.3);
+  background:rgba(0,212,255,0.05);
+  text-shadow:0 0 20px var(--neon-o-glow);
+  animation:cellPop 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.cell.win-cell{
+  animation:winPulse 0.6s ease both;
+}
+.cell.x-cell.win-cell{
+  background:rgba(255,59,92,0.15);
+  border-color:var(--neon-x);
+  box-shadow:0 0 20px var(--neon-x-glow),inset 0 0 20px rgba(255,59,92,0.1);
+}
+.cell.o-cell.win-cell{
+  background:rgba(0,212,255,0.15);
+  border-color:var(--neon-o);
+  box-shadow:0 0 20px var(--neon-o-glow),inset 0 0 20px rgba(0,212,255,0.1);
+}
+.cell-ripple{
+  position:absolute;width:20px;height:20px;border-radius:50%;
+  background:rgba(255,255,255,0.2);
+  transform:scale(0);pointer-events:none;
+  animation:ripple 0.6s ease-out forwards;
+}
+/* AI THINKING */
+.ai-thinking{
+  width:100%;max-width:420px;
+  background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.25);
+  border-radius:var(--radius-md);padding:10px 16px;
+  display:flex;align-items:center;gap:10px;
+  font-size:13px;color:var(--text-secondary);
+  margin-bottom:16px;
+  display:none;
+}
+.ai-thinking.show{display:flex}
+.ai-thinking-dots span{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--neon-accent);margin:0 2px;
+  animation:dots 1.2s ease-in-out infinite;
+}
+.ai-thinking-dots span:nth-child(2){animation-delay:0.2s}
+.ai-thinking-dots span:nth-child(3){animation-delay:0.4s}
+
+/* GAME CONTROLS */
+.game-controls{
+  width:100%;max-width:420px;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.btn-game{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px;border-radius:var(--radius-lg);
+  font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;transition:var(--transition);border:1px solid var(--border);
+  background:var(--bg-card);color:var(--text-secondary);
+}
+.btn-game:hover,.btn-game:active{background:var(--bg-card2);color:var(--text-primary);border-color:var(--border2)}
+.btn-game.primary-btn{
+  background:linear-gradient(135deg,#7c3aed,#4f46e5);
+  border-color:transparent;color:#fff;
+  box-shadow:0 4px 15px rgba(124,58,237,0.3);
+}
+.btn-game.primary-btn:hover,.btn-game.primary-btn:active{
+  box-shadow:0 6px 20px rgba(124,58,237,0.5);transform:translateY(-1px);
+}
+
+/* ══════════════════════════════════════
+   RESULT POPUP
+══════════════════════════════════════ */
+.popup-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.85);
+  display:flex;align-items:center;justify-content:center;
+  z-index:1000;padding:16px;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s ease;
+  backdrop-filter:blur(4px);
+}
+.popup-overlay.show{opacity:1;pointer-events:all}
+.popup-card{
+  background:var(--bg-card);
+  border:1px solid var(--border2);
+  border-radius:var(--radius-xl);
+  padding:32px 24px;
+  width:100%;max-width:360px;
+  text-align:center;
+  transform:translateY(30px) scale(0.95);
+  transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.popup-overlay.show .popup-card{transform:translateY(0) scale(1)}
+.popup-emoji{font-size:64px;margin-bottom:16px;display:block;animation:emojiPop 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.2s both}
+.popup-title{
+  font-family:'Poppins',sans-serif;font-size:24px;font-weight:800;
+  margin-bottom:8px;
+}
+.popup-title.x-win{
+  background:linear-gradient(135deg,var(--neon-x),#ff6b6b);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.popup-title.o-win{
+  background:linear-gradient(135deg,var(--neon-o),#66e5ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.popup-title.draw{
+  background:linear-gradient(135deg,#aaa,#fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.popup-sub{color:var(--text-secondary);font-size:14px;margin-bottom:24px}
+.popup-btns{display:flex;gap:12px}
+.popup-btns .btn-secondary,.popup-btns .btn-primary{flex:1;padding:13px}
+
+/* ══════════════════════════════════════
+   PARTICLE CANVAS
+══════════════════════════════════════ */
+#particle-canvas{
+  position:fixed;inset:0;pointer-events:none;z-index:999;
+}
+
+/* ══════════════════════════════════════
+   STATS / HISTORY
+══════════════════════════════════════ */
+#stats-screen,.history-screen,#achievements-screen{
+  padding:0 16px 40px;background:var(--bg-primary);
+}
+.stats-grid{
+  width:100%;max-width:420px;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  margin-bottom:24px;
+}
+.stat-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-xl);padding:20px;
+}
+.stat-card-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.stat-card-value{font-family:'Poppins',sans-serif;font-size:32px;font-weight:800;margin-bottom:2px}
+.stat-card-value.green{color:var(--neon-green)}
+.stat-card-value.red{color:var(--neon-x)}
+.stat-card-value.blue{color:var(--neon-o)}
+.stat-card-value.purple{color:#a78bfa}
+.stat-card-sub{font-size:11px;color:var(--text-muted)}
+
+.history-list{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}
+.history-item{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.history-result{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;
+  font-family:'Poppins',sans-serif;flex-shrink:0;
+}
+.history-result.win{background:rgba(0,255,136,0.15);color:var(--neon-green)}
+.history-result.loss{background:rgba(255,59,92,0.15);color:var(--neon-x)}
+.history-result.draw{background:rgba(0,212,255,0.1);color:var(--neon-o)}
+.history-info{flex:1}
+.history-match{font-size:13px;font-weight:500;margin-bottom:2px}
+.history-date{font-size:11px;color:var(--text-muted)}
+.history-mode{
+  font-size:10px;padding:3px 8px;border-radius:var(--radius-full);
+  background:var(--bg-card2);color:var(--text-muted);
+  border:1px solid var(--border);
+}
+.empty-state{
+  width:100%;max-width:420px;text-align:center;
+  padding:48px 24px;color:var(--text-muted);
+}
+.empty-state i{font-size:48px;margin-bottom:16px;opacity:0.3}
+.empty-state p{font-size:14px}
+
+/* ══════════════════════════════════════
+   ACHIEVEMENTS
+══════════════════════════════════════ */
+.achievements-grid{
+  width:100%;max-width:420px;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.ach-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-xl);padding:20px 16px;text-align:center;
+  transition:var(--transition);
+}
+.ach-card.unlocked{
+  border-color:rgba(255,215,0,0.4);
+  background:rgba(255,215,0,0.04);
+}
+.ach-icon{font-size:36px;margin-bottom:10px;display:block}
+.ach-card:not(.unlocked) .ach-icon{filter:grayscale(1);opacity:0.3}
+.ach-name{font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;margin-bottom:4px}
+.ach-desc{font-size:11px;color:var(--text-muted);line-height:1.4}
+.ach-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10px;padding:3px 8px;border-radius:var(--radius-full);
+  margin-top:8px;font-weight:600;
+}
+.ach-badge.locked{background:var(--border);color:var(--text-muted)}
+.ach-badge.unlocked{background:rgba(255,215,0,0.2);color:var(--neon-gold)}
+
+/* ══════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════ */
+#settings-screen{padding:0 16px 40px;background:var(--bg-primary)}
+.settings-list{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px}
+.setting-group-title{
+  font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;
+  padding:8px 4px 4px;font-weight:600;
+}
+.setting-item{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:14px 16px;
+  display:flex;align-items:center;gap:14px;
+}
+.setting-item-icon{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.setting-item-info{flex:1}
+.setting-item-title{font-size:14px;font-weight:500;margin-bottom:2px}
+.setting-item-sub{font-size:11px;color:var(--text-muted)}
+/* Toggle switch */
+.toggle{position:relative;width:50px;height:28px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{
+  position:absolute;inset:0;
+  background:var(--border2);border-radius:var(--radius-full);
+  cursor:pointer;transition:var(--transition);
+}
+.toggle-slider::before{
+  content:'';position:absolute;
+  height:20px;width:20px;left:4px;bottom:4px;
+  background:#fff;border-radius:50%;transition:var(--transition);
+}
+.toggle input:checked+.toggle-slider{background:var(--neon-accent)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(22px)}
+/* Danger zone */
+.btn-danger{
+  width:100%;max-width:420px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:rgba(255,59,92,0.1);border:1px solid rgba(255,59,92,0.3);
+  border-radius:var(--radius-lg);padding:14px;
+  color:var(--neon-x);font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;transition:var(--transition);margin-top:8px;
+}
+.btn-danger:hover,.btn-danger:active{background:rgba(255,59,92,0.18)}
+
+/* ══════════════════════════════════════
+   DEVELOPER MODE
+══════════════════════════════════════ */
+#dev-screen{padding:0 16px 40px;background:var(--bg-primary)}
+.dev-panel{
+  width:100%;max-width:420px;
+  background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.2);
+  border-radius:var(--radius-xl);padding:20px;margin-bottom:16px;
+}
+.dev-panel-title{
+  font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;
+  color:var(--neon-green);margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-dev{
+  background:var(--bg-card2);border:1px solid var(--border2);
+  border-radius:var(--radius-md);padding:12px;
+  color:var(--text-secondary);font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;
+  cursor:pointer;transition:var(--transition);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-dev:hover,.btn-dev:active{background:var(--bg-card3);color:var(--text-primary)}
+.dev-log{
+  width:100%;max-width:420px;
+  background:var(--bg-secondary);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:16px;font-family:monospace;
+  font-size:11px;color:var(--neon-green);line-height:1.6;
+  max-height:200px;overflow-y:auto;
+  margin-bottom:16px;white-space:pre-wrap;word-break:break-all;
+}
+
+/* ══════════════════════════════════════
+   DAILY CHALLENGE
+══════════════════════════════════════ */
+.challenge-card{
+  width:100%;max-width:420px;
+  background:linear-gradient(135deg,rgba(255,215,0,0.08),rgba(255,165,0,0.05));
+  border:1px solid rgba(255,215,0,0.25);
+  border-radius:var(--radius-xl);padding:24px;margin-bottom:20px;
+}
+.challenge-header{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+}
+.challenge-icon{font-size:32px}
+.challenge-title{font-family:'Poppins',sans-serif;font-size:16px;font-weight:700}
+.challenge-sub{font-size:12px;color:var(--text-muted)}
+.challenge-progress{
+  background:var(--border);border-radius:var(--radius-full);
+  height:6px;margin-bottom:8px;overflow:hidden;
+}
+.challenge-progress-bar{
+  height:100%;border-radius:var(--radius-full);
+  background:linear-gradient(90deg,#ffd700,#ff8c00);
+  transition:width 0.5s ease;
+}
+.challenge-progress-label{font-size:11px;color:var(--text-muted)}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+.toast{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);
+  background:var(--bg-card2);border:1px solid var(--border2);
+  border-radius:var(--radius-full);padding:12px 20px;
+  display:flex;align-items:center;gap:10px;
+  font-size:13px;font-weight:500;
+  z-index:2000;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  max-width:90vw;white-space:nowrap;
+  box-shadow:0 8px 30px rgba(0,0,0,0.4);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast-icon{font-size:16px}
+
+/* ══════════════════════════════════════
+   BOTTOM NAV (game screen only)
+══════════════════════════════════════ */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(0,0,0,0.95);
+  border-top:1px solid var(--border);
+  display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index:100;
+  backdrop-filter:blur(20px);
+  display:none;
+}
+.bottom-nav.show{display:flex}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:4px;padding:6px;cursor:pointer;
+  color:var(--text-muted);font-size:10px;transition:var(--transition);
+}
+.nav-item i{font-size:20px;transition:var(--transition)}
+.nav-item.active,.nav-item:hover{color:var(--neon-accent)}
+.nav-item.active i{text-shadow:0 0 10px var(--neon-accent-glow)}
+
+/* ══════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════ */
+@keyframes splashIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes iconPulse{0%,100%{box-shadow:0 0 40px rgba(124,58,237,0.5)}50%{box-shadow:0 0 80px rgba(124,58,237,0.8),0 0 120px rgba(124,58,237,0.3)}}
+@keyframes loadBar{0%{width:0}100%{width:100%}}
+@keyframes cellPop{0%{transform:scale(0.5);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes winPulse{0%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(0.95)}100%{transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+@keyframes emojiPop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+@keyframes ripple{to{transform:scale(10);opacity:0}}
+@keyframes dots{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+@keyframes screenSlideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes celebration{
+  0%{transform:translateY(100vh) rotate(0)}
+  100%{transform:translateY(-20px) rotate(720deg)}
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 5px var(--neon-accent-glow)}
+  50%{box-shadow:0 0 20px var(--neon-accent-glow),0 0 40px var(--neon-accent-glow)}
+}
+
+.screen-enter{animation:screenSlideIn 0.4s ease both}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:0.01ms!important;transition-duration:0.01ms!important}
+}
+@media(max-width:380px){
+  .home-hero-title{font-size:22px}
+  .mode-grid{grid-template-columns:1fr}
+  .achievements-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✓</span>
+  <span id="toast-msg">Message</span>
+</div>
+
+<!-- RESULT POPUP -->
+<div class="popup-overlay" id="result-popup">
+  <div class="popup-card">
+    <span class="popup-emoji" id="popup-emoji">🏆</span>
+    <div class="popup-title" id="popup-title">Player X Wins!</div>
+    <div class="popup-sub" id="popup-sub">Congratulations on the victory!</div>
+    <div class="popup-btns">
+      <button class="btn-secondary" onclick="App.newMatch()">
+        <i class="fas fa-home"></i> Home
+      </button>
+      <button class="btn-primary" onclick="App.restartMatch()">
+        <i class="fas fa-redo"></i> Play Again
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ACHIEVEMENT POPUP -->
+<div class="popup-overlay" id="ach-popup">
+  <div class="popup-card">
+    <span class="popup-emoji" id="ach-popup-icon">🏆</span>
+    <div class="popup-title" style="background:linear-gradient(135deg,#ffd700,#ff8c00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Achievement Unlocked!</div>
+    <div class="popup-sub" id="ach-popup-name" style="font-size:16px;font-weight:600;color:#fff;margin:4px 0"></div>
+    <div class="popup-sub" id="ach-popup-desc"></div>
+    <div class="popup-btns" style="margin-top:8px">
+      <button class="btn-primary" style="width:100%" onclick="App.closeAchPopup()">
+        <i class="fas fa-star"></i> Awesome!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SPLASH SCREEN
+══════════════════════════════════════ -->
+<div class="screen active" id="splash-screen">
+  <div class="splash-bg"></div>
+  <div class="splash-content">
+    <div class="splash-icon">✕</div>
+    <div class="splash-title">TicTacToe Pro</div>
+    <div class="splash-sub">Premium Edition</div>
+    <div class="splash-loader">
+      <div class="splash-loader-bar"></div>
+    </div>
+  </div>
+  <div class="splash-version">v2.0.0</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     HOME SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="home-screen">
+  <div class="home-header">
+    <div class="home-logo">
+      <div class="home-logo-icon">✕</div>
+      <div class="home-logo-text">TicTacToe Pro</div>
+    </div>
+    <button class="btn-icon" onclick="App.go('settings-screen')">
+      <i class="fas fa-cog"></i>
+    </button>
+  </div>
+
+  <div class="home-hero">
+    <div class="home-hero-title">Play the<br><span>Ultimate Game</span></div>
+    <div class="home-hero-sub">Challenge friends or outsmart AI — every move counts.</div>
+    <button class="btn-primary" onclick="App.go('mode-screen')">
+      <i class="fas fa-play"></i> Start Playing
+    </button>
+  </div>
+
+  <div class="home-stats-row">
+    <div class="stat-mini">
+      <div class="stat-mini-val wins" id="home-wins">0</div>
+      <div class="stat-mini-lbl">Wins</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val losses" id="home-losses">0</div>
+      <div class="stat-mini-lbl">Losses</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val draws" id="home-draws">0</div>
+      <div class="stat-mini-lbl">Draws</div>
+    </div>
+  </div>
+
+  <div class="home-menu">
+    <div class="menu-card" onclick="App.go('mode-screen')">
+      <div class="menu-card-icon purple"><i class="fas fa-gamepad"></i></div>
+      <div class="menu-card-info">
+        <div class="menu-card-title">Quick Play</div>
+        <div class="menu-card-sub">Jump straight into a match</div>
+      </div>
+      <i class="fas fa-chevron-right menu-card-arrow"></i>
+    </div>
+    <div class="menu-card" onclick="App.go('stats-screen')">
+      <div class="menu-card-icon cyan"><i class="fas fa-chart-bar"></i></div>
+      <div class="menu-card-info">
+        <div class="menu-card-title">Statistics</div>
+        <div class="menu-card-sub">View your match performance</div>
+      </div>
+      <i class="fas fa-chevron-right menu-card-arrow"></i>
+    </div>
+    <div class="menu-card" onclick="App.go('achievements-screen')">
+      <div class="menu-card-icon gold"><i class="fas fa-trophy"></i></div>
+      <div class="menu-card-info">
+        <div class="menu-card-title">Achievements</div>
+        <div class="menu-card-sub" id="ach-progress-label">0 / 8 unlocked</div>
+      </div>
+      <i class="fas fa-chevron-right menu-card-arrow"></i>
+    </div>
+    <div class="menu-card" onclick="App.go('challenge-screen')">
+      <div class="menu-card-icon green"><i class="fas fa-fire"></i></div>
+      <div class="menu-card-info">
+        <div class="menu-card-title">Daily Challenge</div>
+        <div class="menu-card-sub">New challenge every day</div>
+      </div>
+      <i class="fas fa-chevron-right menu-card-arrow"></i>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODE SELECTION SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="mode-screen">
+  <div class="screen-header">
+    <button class="btn-back" onclick="App.go('home-screen')"><i class="fas fa-arrow-left"></i></button>
+    <div class="screen-title">Choose Mode</div>
+  </div>
+
+  <div class="mode-grid">
+    <div class="mode-card selected" id="mode-2p" onclick="App.setMode('2p')">
+      <div class="mode-card-icon vs"><i class="fas fa-users" style="color:#ff3b5c"></i></div>
+      <div class="mode-card-title">Two Players</div>
+      <div class="mode-card-sub">Local multiplayer</div>
+    </div>
+    <div class="mode-card" id="mode-ai" onclick="App.setMode('ai')">
+      <div class="mode-card-icon ai"><i class="fas fa-robot" style="color:#a78bfa"></i></div>
+      <div class="mode-card-title">vs AI</div>
+      <div class="mode-card-sub">Challenge the computer</div>
+    </div>
+  </div>
+
+  <div class="diff-section" id="diff-section" style="display:none">
+    <div class="diff-label">AI Difficulty</div>
+    <div class="diff-grid">
+      <div class="diff-btn easy selected" id="diff-easy" onclick="App.setDiff('easy')">
+        <i class="fas fa-seedling"></i>Easy
+      </div>
+      <div class="diff-btn medium" id="diff-medium" onclick="App.setDiff('medium')">
+        <i class="fas fa-brain"></i>Medium
+      </div>
+      <div class="diff-btn hard" id="diff-hard" onclick="App.setDiff('hard')">
+        <i class="fas fa-skull"></i>Hard
+      </div>
+    </div>
+  </div>
+
+  <div style="width:100%;max-width:420px">
+    <button class="btn-primary" style="width:100%;padding:16px" onclick="App.go('setup-screen')">
+      <i class="fas fa-arrow-right"></i> Continue
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PLAYER SETUP SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="setup-screen">
+  <div class="screen-header">
+    <button class="btn-back" onclick="App.go('mode-screen')"><i class="fas fa-arrow-left"></i></button>
+    <div class="screen-title">Player Setup</div>
+  </div>
+
+  <div class="setup-players">
+    <div class="player-card">
+      <div class="player-card-header">
+        <div class="player-symbol x">X</div>
+        <div class="player-card-title">Player X</div>
+      </div>
+      <input class="input-field" id="p1-name" placeholder="Enter player name..." maxlength="14">
+      <div class="avatar-row" id="p1-avatars">
+        <div class="avatar-btn selected" data-player="1" data-avatar="😎" onclick="App.selectAvatar(1,'😎',this)">😎</div>
+        <div class="avatar-btn" data-player="1" data-avatar="🔥" onclick="App.selectAvatar(1,'🔥',this)">🔥</div>
+        <div class="avatar-btn" data-player="1" data-avatar="⚡" onclick="App.selectAvatar(1,'⚡',this)">⚡</div>
+        <div class="avatar-btn" data-player="1" data-avatar="🦅" onclick="App.selectAvatar(1,'🦅',this)">🦅</div>
+        <div class="avatar-btn" data-player="1" data-avatar="🐺" onclick="App.selectAvatar(1,'🐺',this)">🐺</div>
+        <div class="avatar-btn" data-player="1" data-avatar="🌊" onclick="App.selectAvatar(1,'🌊',this)">🌊</div>
+      </div>
+    </div>
+
+    <div class="player-card" id="p2-card">
+      <div class="player-card-header">
+        <div class="player-symbol o">O</div>
+        <div class="player-card-title" id="p2-card-title">Player O</div>
+      </div>
+      <input class="input-field" id="p2-name" placeholder="Enter player name..." maxlength="14">
+      <div class="avatar-row" id="p2-avatars">
+        <div class="avatar-btn selected" data-player="2" data-avatar="😈" onclick="App.selectAvatar(2,'😈',this)">😈</div>
+        <div class="avatar-btn" data-player="2" data-avatar="💎" onclick="App.selectAvatar(2,'💎',this)">💎</div>
+        <div class="avatar-btn" data-player="2" data-avatar="🎯" onclick="App.selectAvatar(2,'🎯',this)">🎯</div>
+        <div class="avatar-btn" data-player="2" data-avatar="🦁" onclick="App.selectAvatar(2,'🦁',this)">🦁</div>
+        <div class="avatar-btn" data-player="2" data-avatar="🐲" onclick="App.selectAvatar(2,'🐲',this)">🐲</div>
+        <div class="avatar-btn" data-player="2" data-avatar="🌙" onclick="App.selectAvatar(2,'🌙',this)">🌙</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="width:100%;max-width:420px">
+    <button class="btn-primary" style="width:100%;padding:16px" onclick="App.startGame()">
+      <i class="fas fa-gamepad"></i> Start Game
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     GAME SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="game-screen">
+  <div class="game-header">
+    <button class="btn-back" onclick="App.confirmLeave()"><i class="fas fa-arrow-left"></i></button>
+    <div class="game-title" id="game-mode-label">2 Player Mode</div>
+    <div class="game-actions">
+      <button class="btn-icon" onclick="App.suggestMove()" title="Hint"><i class="fas fa-lightbulb"></i></button>
+      <button class="btn-icon" onclick="App.go('settings-screen')"><i class="fas fa-cog"></i></button>
+    </div>
+  </div>
+
+  <!-- Turn Indicator -->
+  <div class="turn-indicator">
+    <div class="turn-player" id="turn-p1">
+      <div class="turn-avatar" id="turn-av1">😎</div>
+      <div class="turn-info">
+        <div class="turn-name" id="turn-name1">Player X</div>
+        <div class="turn-label">Player X</div>
+      </div>
+      <div class="turn-dot" id="turn-dot1"></div>
+    </div>
+    <div class="turn-vs">VS</div>
+    <div class="turn-player" id="turn-p2" style="flex-direction:row-reverse;text-align:right">
+      <div class="turn-avatar" id="turn-av2">😈</div>
+      <div class="turn-info">
+        <div class="turn-name" id="turn-name2">Player O</div>
+        <div class="turn-label">Player O</div>
+      </div>
+      <div class="turn-dot hidden" id="turn-dot2"></div>
+    </div>
+  </div>
+
+  <!-- Score Row -->
+  <div class="score-row">
+    <div class="score-card active-player" id="score-card-x">
+      <div class="score-card-name" id="score-name-x">Player X</div>
+      <div class="score-card-val x" id="score-x">0</div>
+    </div>
+    <div class="score-draw">
+      <div class="score-draw-lbl">Draw</div>
+      <div class="score-draw-val" id="score-draw">0</div>
+    </div>
+    <div class="score-card" id="score-card-o">
+      <div class="score-card-name" id="score-name-o">Player O</div>
+      <div class="score-card-val o" id="score-o">0</div>
+    </div>
+  </div>
+
+  <!-- AI Thinking -->
+  <div class="ai-thinking" id="ai-thinking">
+    <i class="fas fa-robot" style="color:#a78bfa"></i>
+    <span>AI is thinking</span>
+    <div class="ai-thinking-dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- Game Grid -->
+  <div class="game-grid-wrap">
+    <div class="game-grid" id="game-grid">
+      <div class="cell" data-index="0" onclick="App.cellClick(0)"></div>
+      <div class="cell" data-index="1" onclick="App.cellClick(1)"></div>
+      <div class="cell" data-index="2" onclick="App.cellClick(2)"></div>
+      <div class="cell" data-index="3" onclick="App.cellClick(3)"></div>
+      <div class="cell" data-index="4" onclick="App.cellClick(4)"></div>
+      <div class="cell" data-index="5" onclick="App.cellClick(5)"></div>
+      <div class="cell" data-index="6" onclick="App.cellClick(6)"></div>
+      <div class="cell" data-index="7" onclick="App.cellClick(7)"></div>
+      <div class="cell" data-index="8" onclick="App.cellClick(8)"></div>
+    </div>
+  </div>
+
+  <!-- Game Controls -->
+  <div class="game-controls">
+    <button class="btn-game" onclick="App.restartMatch()">
+      <i class="fas fa-redo"></i> Restart
+    </button>
+    <button class="btn-game primary-btn" onclick="App.newMatch()">
+      <i class="fas fa-home"></i> Home
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     STATS SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="stats-screen">
+  <div class="screen-header">
+    <button class="btn-back" onclick="App.go('home-screen')"><i class="fas fa-arrow-left"></i></button>
+    <div class="screen-title">Statistics</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-label">Total Wins</div>
+      <div class="stat-card-value green" id="stat-wins">0</div>
+      <div class="stat-card-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Total Losses</div>
+      <div class="stat-card-value red" id="stat-losses">0</div>
+      <div class="stat-card-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Draws</div>
+      <div class="stat-card-value blue" id="stat-draws">0</div>
+      <div class="stat-card-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Total Games</div>
+      <div class="stat-card-value purple" id="stat-total">0</div>
+      <div class="stat-card-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Win Rate</div>
+      <div class="stat-card-value green" id="stat-rate">0%</div>
+      <div class="stat-card-sub">Percentage</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-label">Best Streak</div>
+      <div class="stat-card-value purple" id="stat-streak">0</div>
+      <div class="stat-card-sub">Consecutive wins</div>
+    </div>
+  </div>
+
+  <div style="width:100%;max-width:420px;margin-bottom:16px">
+    <div class="screen-title" style="font-size:16px;margin-bottom:12px">Match History</div>
+    <div class="history-list" id="history-list">
+      <div class="empty-state">
+        <i class="fas fa-scroll"></i>
+        <p>No matches played yet</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-danger" onclick="App.clearStats()">
+    <i class="fas fa-trash"></i> Clear All Statistics
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════
+     ACHIEVEMENTS SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="achievements-screen">
+  <div class="screen-header">
+    <button class="btn-back" onclick="App.go('home-screen')"><i class="fas fa-arrow-left"></i></button>
+    <div class="screen-title">Achievements</div>
+  </div>
+  <div class="achievements-grid" id="achievements-grid"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     DAILY CHALLENGE SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="challenge-screen">
+  <div class="screen-header">
+    <button class="btn-back" onclick="App.go('home-screen')"><i class="fas fa-arrow-left"></i></button>
+    <div class="screen-title">Daily Challenge</div>
+  </div>
+
+  <div class="challenge-card">
+    <div class="challenge-header">
+      <div class="challenge-icon">🔥</div>
+      <div>
+        <div class="challenge-title" id="challenge-title">Win 3 Games Today</div>
+        <div class="challenge-sub" id="challenge-desc">Play vs AI on any difficulty</div>
+      </div>
+    </div>
+    <div class="challenge-progress">
+      <div class="challenge-progress-bar" id="challenge-bar" style="width:0%"></div>
+    </div>
+    <div class="challenge-progress-label" id="challenge-label">0 / 3 completed</div>
+  </div>
+
+  <div style="width:100%;max-width:420px">
+    <button class="btn-primary" style="width:100%;padding:16px" onclick="App.go('mode-screen')">
+      <i class="fas fa-play"></i> Play Now
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SETTINGS SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="settings-screen">
+  <div class="screen-header">
+    <button class="btn-back" onclick="App.goBack()"><i class="fas fa-arrow-left"></i></button>
+    <div class="screen-title">Settings</div>
+  </div>
+
+  <div class="settings-list">
+    <div class="setting-group-title">Audio & Feedback</div>
+    <div class="setting-item">
+      <div class="setting-item-icon" style="background:rgba(0,212,255,0.15);color:#00d4ff"><i class="fas fa-volume-up"></i></div>
+      <div class="setting-item-info">
+        <div class="setting-item-title">Sound Effects</div>
+        <div class="setting-item-sub">Click, win and draw sounds</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="snd-toggle" checked onchange="App.saveSetting('sound',this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="setting-item">
+      <div class="setting-item-icon" style="background:rgba(124,58,237,0.15);color:#a78bfa"><i class="fas fa-mobile-alt"></i></div>
+      <div class="setting-item-info">
+        <div class="setting-item-title">Vibration</div>
+        <div class="setting-item-sub">Haptic feedback on moves</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="vib-toggle" checked onchange="App.saveSetting('vibration',this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-group-title">Visual</div>
+    <div class="setting-item">
+      <div class="setting-item-icon" style="background:rgba(255,215,0,0.15);color:#ffd700"><i class="fas fa-sparkles"></i></div>
+      <div class="setting-item-info">
+        <div class="setting-item-title">Particle Effects</div>
+        <div class="setting-item-sub">Celebration animations on win</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="particle-toggle" checked onchange="App.saveSetting('particles',this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="setting-item">
+      <div class="setting-item-icon" style="background:rgba(0,255,136,0.12);color:#00ff88"><i class="fas fa-magic"></i></div>
+      <div class="setting-item-info">
+        <div class="setting-item-title">Animations</div>
+        <div class="setting-item-sub">UI transitions & glow effects</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="anim-toggle" checked onchange="App.saveSetting('animations',this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-group-title">Game</div>
+    <div class="setting-item">
+      <div class="setting-item-icon" style="background:rgba(255,59,92,0.12);color:#ff3b5c"><i class="fas fa-code"></i></div>
+      <div class="setting-item-info">
+        <div class="setting-item-title">Developer Mode</div>
+        <div class="setting-item-sub">Secret debug panel</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="dev-toggle" onchange="App.toggleDevMode(this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-group-title">About</div>
+    <div class="setting-item">
+      <div class="setting-item-icon" style="background:rgba(124,58,237,0.15);color:#a78bfa"><i class="fas fa-info-circle"></i></div>
+      <div class="setting-item-info">
+        <div class="setting-item-title">TicTacToe Pro</div>
+        <div class="setting-item-sub">Version 2.0.0 — Premium Edition</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-danger" style="width:100%;max-width:420px;margin-top:8px" onclick="App.resetAll()">
+    <i class="fas fa-skull-crossbones"></i> Reset All Data
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════
+     DEVELOPER MODE SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="dev-screen">
+  <div class="screen-header">
+    <button class="btn-back" onclick="App.go('settings-screen')"><i class="fas fa-arrow-left"></i></button>
+    <div class="screen-title">Developer Mode <i class="fas fa-terminal" style="color:var(--neon-green);font-size:16px"></i></div>
+  </div>
+
+  <div class="dev-panel">
+    <div class="dev-panel-title"><i class="fas fa-database"></i> Data Controls</div>
+    <div class="dev-grid">
+      <button class="btn-dev" onclick="App.devAddWin()"><i class="fas fa-plus"></i> Add Win</button>
+      <button class="btn-dev" onclick="App.devAddLoss()"><i class="fas fa-minus"></i> Add Loss</button>
+      <button class="btn-dev" onclick="App.devUnlockAll()"><i class="fas fa-unlock"></i> Unlock All</button>
+      <button class="btn-dev" onclick="App.devDumpStorage()"><i class="fas fa-eye"></i> Dump Storage</button>
+      <button class="btn-dev" onclick="App.devClearLog()"><i class="fas fa-trash"></i> Clear Log</button>
+      <button class="btn-dev" onclick="App.devAddStreak()"><i class="fas fa-fire"></i> Add Streak</button>
+    </div>
+  </div>
+
+  <div class="dev-log" id="dev-log">> Developer console ready
+> All commands active
+</div>
+
+  <div class="dev-panel">
+    <div class="dev-panel-title"><i class="fas fa-trophy"></i> Achievement Triggers</div>
+    <div class="dev-grid">
+      <button class="btn-dev" onclick="App.devTriggerAch('first_win')"><i class="fas fa-star"></i> First Win</button>
+      <button class="btn-dev" onclick="App.devTriggerAch('five_wins')"><i class="fas fa-fire"></i> 5 Wins</button>
+      <button class="btn-dev" onclick="App.devTriggerAch('ai_slayer')"><i class="fas fa-robot"></i> AI Slayer</button>
+      <button class="btn-dev" onclick="App.devTriggerAch('streak_3')"><i class="fas fa-bolt"></i> Streak 3</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  APP ENGINE
+// ═══════════════════════════════════════════════════════
+const App = (() => {
+  // ── STATE ──
+  const state = {
+    screen: 'splash-screen',
+    prevScreen: 'home-screen',
+    mode: '2p',         // '2p' | 'ai'
+    diff: 'easy',       // 'easy' | 'medium' | 'hard'
+    players: {
+      1: { name: 'Player X', avatar: '😎' },
+      2: { name: 'Player O', avatar: '😈' }
+    },
+    board: Array(9).fill(null),
+    current: 'X',       // 'X' | 'O'
+    scores: { X: 0, O: 0, D: 0 },
+    gameOver: false,
+    moveCount: 0,
+    replayLog: [],
+  };
+
+  // ── STORAGE ──
+  const KEYS = {
+    stats: 'ttt_stats',
+    history: 'ttt_history',
+    prefs: 'ttt_prefs',
+    achievements: 'ttt_achievements',
+    challenge: 'ttt_challenge',
+  };
+
+  const load = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+
+  let stats = load(KEYS.stats) || { wins: 0, losses: 0, draws: 0, streak: 0, bestStreak: 0 };
+  let history = load(KEYS.history) || [];
+  let prefs = load(KEYS.prefs) || { sound: true, vibration: true, particles: true, animations: true };
+  let achievements = load(KEYS.achievements) || {};
+  let challenge = load(KEYS.challenge) || { date: '', count: 0, goal: 3 };
+
+  // ── ACHIEVEMENTS DEFS ──
+  const ACH_DEFS = [
+    { id: 'first_win', icon: '⭐', name: 'First Victory', desc: 'Win your very first match' },
+    { id: 'five_wins', icon: '🔥', name: 'On Fire', desc: 'Win 5 matches total' },
+    { id: 'ten_wins', icon: '💎', name: 'Diamond Player', desc: 'Win 10 matches total' },
+    { id: 'ai_slayer', icon: '🤖', name: 'AI Slayer', desc: 'Beat the AI on any difficulty' },
+    { id: 'hard_ai', icon: '💀', name: 'Legend', desc: 'Beat the AI on Hard difficulty' },
+    { id: 'streak_3', icon: '⚡', name: 'Lightning', desc: 'Win 3 matches in a row' },
+    { id: 'draw_5', icon: '🤝', name: 'Peacemaker', desc: 'Draw 5 matches total' },
+    { id: 'perfectionist', icon: '🏆', name: 'Perfectionist', desc: 'Unlock all other achievements' },
+  ];
+
+  // ── AUDIO (Web Audio API) ──
+  let audioCtx = null;
+  const getCtx = () => {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  };
+  const beep = (freq, dur, type = 'sine', vol = 0.3) => {
+    if (!prefs.sound) return;
+    try {
+      const ctx = getCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = type; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.start(); osc.stop(ctx.currentTime + dur);
+    } catch {}
+  };
+  const sfx = {
+    click: () => beep(800, 0.08, 'square', 0.15),
+    win: () => { beep(523, 0.15); setTimeout(() => beep(659, 0.15), 150); setTimeout(() => beep(784, 0.3), 300); },
+    draw: () => { beep(440, 0.2, 'sawtooth', 0.15); },
+    lose: () => { beep(300, 0.15, 'sawtooth', 0.2); setTimeout(() => beep(250, 0.3, 'sawtooth', 0.2), 200); },
+    ach: () => { beep(880, 0.1); setTimeout(() => beep(1047, 0.2), 100); },
+    hover: () => beep(600, 0.04, 'sine', 0.08),
+  };
+
+  // ── VIBRATE ──
+  const vibrate = (pattern) => {
+    if (!prefs.vibration) return;
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  };
+
+  // ── TOAST ──
+  let toastTimer;
+  const toast = (msg, icon = '✓') => {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    document.getElementById('toast-icon').textContent = icon;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  };
+
+  // ── SCREEN NAVIGATION ──
+  const go = (id, noPush = false) => {
+    const prev = state.screen;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    el.classList.add('active');
+    if (prefs.animations) el.classList.add('screen-enter');
+    setTimeout(() => el.classList.remove('screen-enter'), 400);
+    state.prevScreen = prev;
+    state.screen = id;
+    if (id === 'home-screen') refreshHome();
+    if (id === 'stats-screen') refreshStats();
+    if (id === 'achievements-screen') renderAchievements();
+    if (id === 'challenge-screen') renderChallenge();
+    if (id === 'dev-screen') devLog('> Screen opened: dev panel');
+    if (id === 'setup-screen') prepareSetup();
+  };
+  const goBack = () => go(state.prevScreen || 'home-screen');
+
+  // ── SPLASH ──
+  setTimeout(() => go('home-screen'), 2400);
+
+  // ── HOME ──
+  const refreshHome = () => {
+    document.getElementById('home-wins').textContent = stats.wins;
+    document.getElementById('home-losses').textContent = stats.losses;
+    document.getElementById('home-draws').textContent = stats.draws;
+    const unlocked = ACH_DEFS.filter(a => achievements[a.id]).length;
+    document.getElementById('ach-progress-label').textContent = `${unlocked} / ${ACH_DEFS.length} unlocked`;
+  };
+
+  // ── MODE SELECTION ──
+  const setMode = (m) => {
+    state.mode = m;
+    document.getElementById('mode-2p').classList.toggle('selected', m === '2p');
+    document.getElementById('mode-ai').classList.toggle('selected', m === 'ai');
+    document.getElementById('diff-section').style.display = m === 'ai' ? 'block' : 'none';
+  };
+  const setDiff = (d) => {
+    state.diff = d;
+    ['easy','medium','hard'].forEach(x => document.getElementById('diff-'+x).classList.toggle('selected', x === d));
+  };
+
+  // ── SETUP ──
+  const prepareSetup = () => {
+    const isAI = state.mode === 'ai';
+    document.getElementById('p2-card-title').textContent = isAI ? 'AI Opponent' : 'Player O';
+    const p2name = document.getElementById('p2-name');
+    if (isAI) {
+      p2name.value = `AI (${state.diff.charAt(0).toUpperCase()+state.diff.slice(1)})`;
+      p2name.disabled = true;
+    } else {
+      p2name.value = '';
+      p2name.disabled = false;
+    }
+  };
+
+  const selectAvatar = (player, av, el) => {
+    document.querySelectorAll(`[data-player="${player}"]`).forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    state.players[player].avatar = av;
+    sfx.click();
+  };
+
+  // ── START GAME ──
+  const startGame = () => {
+    const p1n = document.getElementById('p1-name').value.trim() || 'Player X';
+    const p2raw = document.getElementById('p2-name');
+    const p2n = state.mode === 'ai'
+      ? `AI (${state.diff.charAt(0).toUpperCase()+state.diff.slice(1)})`
+      : (p2raw.value.trim() || 'Player O');
+    state.players[1].name = p1n;
+    state.players[2].name = p2n;
+    state.scores = { X: 0, O: 0, D: 0 };
+    resetBoard();
+    go('game-screen');
+    renderGameUI();
+    document.getElementById('game-mode-label').textContent = state.mode === 'ai' ? 'vs AI' : '2 Player';
+    devLog(`> Game started | Mode: ${state.mode} | Diff: ${state.diff}`);
+  };
+
+  // ── RENDER GAME UI ──
+  const renderGameUI = () => {
+    document.getElementById('turn-av1').textContent = state.players[1].avatar;
+    document.getElementById('turn-av2').textContent = state.players[2].avatar;
+    document.getElementById('turn-name1').textContent = state.players[1].name;
+    document.getElementById('turn-name2').textContent = state.players[2].name;
+    document.getElementById('score-name-x').textContent = state.players[1].name;
+    document.getElementById('score-name-o').textContent = state.players[2].name;
+    updateScoreUI();
+    updateTurnUI();
+  };
+
+  const updateScoreUI = () => {
+    document.getElementById('score-x').textContent = state.scores.X;
+    document.getElementById('score-o').textContent = state.scores.O;
+    document.getElementById('score-draw').textContent = state.scores.D;
+  };
+
+  const updateTurnUI = () => {
+    const isX = state.current === 'X';
+    document.getElementById('turn-dot1').classList.toggle('hidden', !isX);
+    document.getElementById('turn-dot2').classList.toggle('hidden', isX);
+    document.getElementById('score-card-x').classList.toggle('active-player', isX);
+    document.getElementById('score-card-o').classList.toggle('active-player', !isX);
+  };
+
+  // ── RESET BOARD ──
+  const resetBoard = () => {
+    state.board = Array(9).fill(null);
+    state.current = 'X';
+    state.gameOver = false;
+    state.moveCount = 0;
+    state.replayLog = [];
+    renderCells();
+    updateTurnUI();
+    document.getElementById('ai-thinking').classList.remove('show');
+  };
+
+  // ── RENDER CELLS ──
+  const renderCells = () => {
+    document.querySelectorAll('.cell').forEach((c, i) => {
+      c.textContent = state.board[i] || '';
+      c.className = 'cell';
+      if (state.board[i]) {
+        c.classList.add('taken', state.board[i] === 'X' ? 'x-cell' : 'o-cell');
+      }
+    });
+  };
+
+  // ── CELL CLICK ──
+  const cellClick = (i) => {
+    if (state.gameOver || state.board[i]) return;
+    if (state.mode === 'ai' && state.current === 'O') return;
+    placeMove(i);
+  };
+
+  const placeMove = (i) => {
+    if (state.board[i] || state.gameOver) return;
+    state.board[i] = state.current;
+    state.moveCount++;
+    state.replayLog.push({ idx: i, player: state.current });
+    const cell = document.querySelector(`.cell[data-index="${i}"]`);
+    cell.textContent = state.current;
+    cell.classList.add('taken', state.current === 'X' ? 'x-cell' : 'o-cell');
+    addRipple(cell);
+    sfx.click();
+    vibrate(30);
+    const winner = checkWin();
+    if (winner) {
+      highlightWin(winner.line);
+      setTimeout(() => endGame(state.current, winner), 500);
+    } else if (state.moveCount === 9) {
+      setTimeout(() => endGame(null), 400);
+    } else {
+      state.current = state.current === 'X' ? 'O' : 'X';
+      updateTurnUI();
+      if (state.mode === 'ai' && state.current === 'O' && !state.gameOver) {
+        aiMove();
+      }
+    }
+  };
+
+  // ── WIN CHECK ──
+  const LINES = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  const checkWin = () => {
+    for (const line of LINES) {
+      const [a,b,c] = line;
+      if (state.board[a] && state.board[a] === state.board[b] && state.board[a] === state.board[c]) {
+        return { winner: state.board[a], line };
+      }
+    }
+    return null;
+  };
+
+  const highlightWin = (line) => {
+    line.forEach(i => {
+      document.querySelector(`.cell[data-index="${i}"]`).classList.add('win-cell');
+    });
+  };
+
+  // ── END GAME ──
+  const endGame = (winner, winData) => {
+    state.gameOver = true;
+    const isP1Win = winner === 'X';
+    const isDraw = !winner;
+    if (isDraw) {
+      state.scores.D++;
+      sfx.draw();
+      vibrate([50,30,50]);
+      showPopup('draw', '🤝', 'It\'s a Draw!', 'A perfectly balanced match.');
+      recordHistory('draw', isDraw);
+      stats.draws++;
+      stats.streak = 0;
+    } else {
+      if (isP1Win) {
+        state.scores.X++;
+        sfx.win();
+        vibrate([100,50,100,50,200]);
+        if (prefs.particles) launchParticles();
+        showPopup('x-win', '🏆', `${state.players[1].name} Wins!`, 'Outstanding performance! 🎉');
+        recordHistory('win', isDraw);
+        stats.wins++;
+        stats.streak++;
+        if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
+        checkAchievements('win');
+        if (state.mode === 'ai') checkAchievements('ai_win');
+        updateChallenge();
+      } else {
+        state.scores.O++;
+        if (state.mode === 'ai') {
+          sfx.lose();
+          vibrate([200,100,200]);
+          showPopup('o-win', '😅', 'AI Wins!', 'Better luck next time!');
+          recordHistory('loss', isDraw);
+          stats.losses++;
+          stats.streak = 0;
+        } else {
+          sfx.win();
+          vibrate([100,50,100,50,200]);
+          if (prefs.particles) launchParticles();
+          showPopup('o-win', '🏆', `${state.players[2].name} Wins!`, 'Outstanding performance! 🎉');
+          recordHistory('win', isDraw);
+          stats.wins++;
+          stats.streak++;
+          if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
+          checkAchievements('win');
+        }
+      }
+    }
+    save(KEYS.stats, stats);
+    save(KEYS.history, history);
+    updateScoreUI();
+    devLog(`> Game over | Winner: ${winner || 'Draw'} | Scores X:${state.scores.X} O:${state.scores.O}`);
+  };
+
+  // ── RECORD HISTORY ──
+  const recordHistory = (result, isDraw) => {
+    history.unshift({
+      result,
+      p1: state.players[1].name,
+      p2: state.players[2].name,
+      mode: state.mode,
+      diff: state.mode === 'ai' ? state.diff : null,
+      date: new Date().toLocaleDateString(),
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    });
+    if (history.length > 50) history = history.slice(0, 50);
+  };
+
+  // ── POPUP ──
+  const showPopup = (cls, emoji, title, sub) => {
+    const popup = document.getElementById('result-popup');
+    document.getElementById('popup-emoji').textContent = emoji;
+    const titleEl = document.getElementById('popup-title');
+    titleEl.textContent = title;
+    titleEl.className = `popup-title ${cls}`;
+    document.getElementById('popup-sub').textContent = sub;
+    popup.classList.add('show');
+  };
+  const closePopup = () => document.getElementById('result-popup').classList.remove('show');
+
+  // ── GAME ACTIONS ──
+  const restartMatch = () => {
+    closePopup();
+    resetBoard();
+    renderGameUI();
+  };
+  const newMatch = () => {
+    closePopup();
+    go('home-screen');
+  };
+  const confirmLeave = () => {
+    if (!state.gameOver && state.moveCount > 0) {
+      if (confirm('Leave current game?')) go('home-screen');
+    } else go('home-screen');
+  };
+
+  // ══════════════════════════════════════
+  //  AI ENGINE
+  // ══════════════════════════════════════
+  const aiMove = () => {
+    document.getElementById('ai-thinking').classList.add('show');
+    const delay = state.diff === 'easy' ? 400 : state.diff === 'medium' ? 700 : 900;
+    setTimeout(() => {
+      document.getElementById('ai-thinking').classList.remove('show');
+      if (state.gameOver) return;
+      const idx = getBestMove();
+      if (idx !== -1) placeMove(idx);
+    }, delay);
+  };
+
+  const getBestMove = () => {
+    const empty = state.board.map((v,i) => v === null ? i : -1).filter(i => i !== -1);
+    if (empty.length === 0) return -1;
+    if (state.diff === 'easy') return easyMove(empty);
+    if (state.diff === 'medium') return mediumMove(empty);
+    return minimax(state.board, true).index;
+  };
+
+  const easyMove = (empty) => {
+    // 30% chance to play smart, else random
+    if (Math.random() < 0.3) return mediumMove(empty);
+    return empty[Math.floor(Math.random() * empty.length)];
+  };
+
+  const mediumMove = (empty) => {
+    // Win if possible
+    for (const i of empty) {
+      const b = [...state.board]; b[i] = 'O';
+      if (checkWinFor(b, 'O')) return i;
+    }
+    // Block player win
+    for (const i of empty) {
+      const b = [...state.board]; b[i] = 'X';
+      if (checkWinFor(b, 'X')) return i;
+    }
+    // Center, then random
+    if (empty.includes(4)) return 4;
+    return empty[Math.floor(Math.random() * empty.length)];
+  };
+
+  const checkWinFor = (board, p) => {
+    return LINES.some(([a,b,c]) => board[a] === p && board[b] === p && board[c] === p);
+  };
+
+  const minimax = (board, isMax, depth = 0, alpha = -Infinity, beta = Infinity) => {
+    if (checkWinFor(board, 'O')) return { score: 10 - depth };
+    if (checkWinFor(board, 'X')) return { score: depth - 10 };
+    const empty = board.map((v,i) => v === null ? i : -1).filter(i => i !== -1);
+    if (empty.length === 0) return { score: 0 };
+
+    let best = { score: isMax ? -Infinity : Infinity, index: -1 };
+    for (const i of empty) {
+      board[i] = isMax ? 'O' : 'X';
+      const res = minimax(board, !isMax, depth + 1, alpha, beta);
+      board[i] = null;
+      res.index = i;
+      if (isMax) {
+        if (res.score > best.score) best = res;
+        alpha = Math.max(alpha, best.score);
+      } else {
+        if (res.score < best.score) best = res;
+        beta = Math.min(beta, best.score);
+      }
+      if (beta <= alpha) break;
+    }
+    return best;
+  };
+
+  // ── SUGGEST MOVE (Hint) ──
+  const suggestMove = () => {
+    if (state.gameOver) return;
+    const empty = state.board.map((v,i) => v === null ? i : -1).filter(i => i !== -1);
+    if (empty.length === 0) return;
+    // Find best move for current player (X always)
+    let hint = -1;
+    // Block or win
+    for (const i of empty) {
+      const b = [...state.board]; b[i] = 'X';
+      if (checkWinFor(b, 'X')) { hint = i; break; }
+    }
+    if (hint === -1) {
+      for (const i of empty) {
+        const b = [...state.board]; b[i] = 'O';
+        if (checkWinFor(b, 'O')) { hint = i; break; }
+      }
+    }
+    if (hint === -1 && empty.includes(4)) hint = 4;
+    if (hint === -1) hint = empty[Math.floor(Math.random() * empty.length)];
+    const cell = document.querySelector(`.cell[data-index="${hint}"]`);
+    cell.style.boxShadow = '0 0 20px rgba(255,215,0,0.6), inset 0 0 20px rgba(255,215,0,0.15)';
+    cell.style.borderColor = '#ffd700';
+    setTimeout(() => { cell.style.boxShadow = ''; cell.style.borderColor = ''; }, 1500);
+    toast('Hint: Try that cell! 💡', '💡');
+    sfx.hover();
+  };
+
+  // ── RIPPLE EFFECT ──
+  const addRipple = (cell) => {
+    const r = document.createElement('div');
+    r.className = 'cell-ripple';
+    r.style.left = '50%'; r.style.top = '50%';
+    cell.appendChild(r);
+    setTimeout(() => r.remove(), 600);
+  };
+
+  // ══════════════════════════════════════
+  //  PARTICLES
+  // ══════════════════════════════════════
+  const launchParticles = () => {
+    if (!prefs.particles) return;
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const particles = [];
+    const colors = ['#7c3aed','#00d4ff','#ff3b5c','#ffd700','#00ff88','#ff8c00'];
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: canvas.height + 20,
+        vx: (Math.random() - 0.5) * 6,
+        vy: -(Math.random() * 8 + 5),
+        size: Math.random() * 10 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1,
+        decay: Math.random() * 0.02 + 0.015,
+        gravity: 0.15,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.2,
+      });
+    }
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += p.gravity;
+        p.life -= p.decay; p.rotation += p.rotSpeed;
+        if (p.life <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+        ctx.restore();
+      });
+      particles.forEach((p, i) => { if (p.life <= 0) particles.splice(i, 1); });
+      if (particles.length > 0) requestAnimationFrame(animate);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+    animate();
+  };
+
+  // ══════════════════════════════════════
+  //  STATS
+  // ══════════════════════════════════════
+  const refreshStats = () => {
+    const total = stats.wins + stats.losses + stats.draws;
+    document.getElementById('stat-wins').textContent = stats.wins;
+    document.getElementById('stat-losses').textContent = stats.losses;
+    document.getElementById('stat-draws').textContent = stats.draws;
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-rate').textContent = total > 0 ? Math.round(stats.wins / total * 100) + '%' : '0%';
+    document.getElementById('stat-streak').textContent = stats.bestStreak;
+
+    const list = document.getElementById('history-list');
+    if (history.length === 0) {
+      list.innerHTML = `<div class="empty-state"><i class="fas fa-scroll"></i><p>No matches played yet</p></div>`;
+      return;
+    }
+    list.innerHTML = history.slice(0, 20).map(h => `
+      <div class="history-item">
+        <div class="history-result ${h.result}">${h.result === 'win' ? 'W' : h.result === 'loss' ? 'L' : 'D'}</div>
+        <div class="history-info">
+          <div class="history-match">${h.p1} vs ${h.p2}</div>
+          <div class="history-date">${h.date} · ${h.time}</div>
+        </div>
+        <div class="history-mode">${h.mode === 'ai' ? '🤖 AI' : '👥 2P'}</div>
+      </div>
+    `).join('');
+  };
+
+  const clearStats = () => {
+    if (!confirm('Clear all statistics?')) return;
+    stats = { wins: 0, losses: 0, draws: 0, streak: 0, bestStreak: 0 };
+    history = [];
+    save(KEYS.stats, stats);
+    save(KEYS.history, history);
+    refreshStats();
+    toast('Statistics cleared', '🗑️');
+  };
+
+  // ══════════════════════════════════════
+  //  ACHIEVEMENTS
+  // ══════════════════════════════════════
+  const checkAchievements = (trigger) => {
+    const unlock = (id) => {
+      if (achievements[id]) return;
+      achievements[id] = true;
+      save(KEYS.achievements, achievements);
+      const def = ACH_DEFS.find(a => a.id === id);
+      if (def) {
+        setTimeout(() => showAchPopup(def), 800);
+        sfx.ach();
+      }
+    };
+    if (trigger === 'win') {
+      if (stats.wins >= 1) unlock('first_win');
+      if (stats.wins >= 5) unlock('five_wins');
+      if (stats.wins >= 10) unlock('ten_wins');
+      if (stats.streak >= 3) unlock('streak_3');
+    }
+    if (trigger === 'ai_win') {
+      unlock('ai_slayer');
+      if (state.diff === 'hard') unlock('hard_ai');
+    }
+    if (stats.draws >= 5) unlock('draw_5');
+    // Check perfectionist
+    const allExcept = ACH_DEFS.filter(a => a.id !== 'perfectionist');
+    if (allExcept.every(a => achievements[a.id])) unlock('perfectionist');
+  };
+
+  const showAchPopup = (def) => {
+    document.getElementById('ach-popup-icon').textContent = def.icon;
+    document.getElementById('ach-popup-name').textContent = def.name;
+    document.getElementById('ach-popup-desc').textContent = def.desc;
+    document.getElementById('ach-popup').classList.add('show');
+  };
+  const closeAchPopup = () => document.getElementById('ach-popup').classList.remove('show');
+
+  const renderAchievements = () => {
+    const grid = document.getElementById('achievements-grid');
+    grid.innerHTML = ACH_DEFS.map(a => {
+      const unlocked = !!achievements[a.id];
+      return `
+        <div class="ach-card ${unlocked ? 'unlocked' : ''}">
+          <span class="ach-icon">${a.icon}</span>
+          <div class="ach-name">${a.name}</div>
+          <div class="ach-desc">${a.desc}</div>
+          <div class="ach-badge ${unlocked ? 'unlocked' : 'locked'}">
+            ${unlocked ? '<i class="fas fa-check"></i> Unlocked' : '<i class="fas fa-lock"></i> Locked'}
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  // ══════════════════════════════════════
+  //  DAILY CHALLENGE
+  // ══════════════════════════════════════
+  const updateChallenge = () => {
+    const today = new Date().toDateString();
+    if (challenge.date !== today) {
+      challenge = { date: today, count: 0, goal: 3 };
+    }
+    if (state.mode === 'ai') {
+      challenge.count = Math.min(challenge.count + 1, challenge.goal);
+      save(KEYS.challenge, challenge);
+      if (challenge.count >= challenge.goal) {
+        checkAchievements('challenge');
+        toast('Daily Challenge Complete! 🔥', '🏆');
+      }
+    }
+  };
+
+  const renderChallenge = () => {
+    const today = new Date().toDateString();
+    if (challenge.date !== today) {
+      challenge = { date: today, count: 0, goal: 3 };
+      save(KEYS.challenge, challenge);
+    }
+    const pct = Math.round(challenge.count / challenge.goal * 100);
+    document.getElementById('challenge-bar').style.width = pct + '%';
+    document.getElementById('challenge-label').textContent = `${challenge.count} / ${challenge.goal} completed`;
+  };
+
+  // ══════════════════════════════════════
+  //  SETTINGS
+  // ══════════════════════════════════════
+  const saveSetting = (key, val) => {
+    prefs[key] = val;
+    save(KEYS.prefs, prefs);
+    toast(`${key.charAt(0).toUpperCase()+key.slice(1)} ${val ? 'enabled' : 'disabled'}`, val ? '✓' : '✗');
+  };
+  const applyPrefs = () => {
+    document.getElementById('snd-toggle').checked = prefs.sound;
+    document.getElementById('vib-toggle').checked = prefs.vibration;
+    document.getElementById('particle-toggle').checked = prefs.particles;
+    document.getElementById('anim-toggle').checked = prefs.animations;
+  };
+
+  const toggleDevMode = (on) => {
+    if (on) {
+      toast('Developer mode activated! 🛠️', '🔧');
+      go('dev-screen');
+    } else {
+      toast('Developer mode disabled', '✓');
+      document.getElementById('dev-toggle').checked = false;
+    }
+  };
+
+  const resetAll = () => {
+    if (!confirm('This will delete ALL your data. Are you sure?')) return;
+    localStorage.clear();
+    stats = { wins: 0, losses: 0, draws: 0, streak: 0, bestStreak: 0 };
+    history = [];
+    achievements = {};
+    prefs = { sound: true, vibration: true, particles: true, animations: true };
+    challenge = { date: '', count: 0, goal: 3 };
+    applyPrefs();
+    toast('All data reset 🗑️', '✓');
+    go('home-screen');
+  };
+
+  // ══════════════════════════════════════
+  //  DEVELOPER MODE
+  // ══════════════════════════════════════
+  const devLog = (msg) => {
+    const log = document.getElementById('dev-log');
+    if (!log) return;
+    log.textContent += '\n' + msg;
+    log.scrollTop = log.scrollHeight;
+  };
+  const devAddWin = () => { stats.wins++; stats.streak++; if(stats.streak>stats.bestStreak)stats.bestStreak=stats.streak; save(KEYS.stats,stats); devLog(`> Win added | Total: ${stats.wins}`); toast('+1 Win added','✓'); checkAchievements('win'); };
+  const devAddLoss = () => { stats.losses++; stats.streak=0; save(KEYS.stats,stats); devLog(`> Loss added | Total: ${stats.losses}`); toast('+1 Loss added','✓'); };
+  const devAddStreak = () => { stats.streak+=3; stats.bestStreak=Math.max(stats.bestStreak,stats.streak); save(KEYS.stats,stats); devLog(`> Streak boosted | Current: ${stats.streak}`); toast('Streak +3','⚡'); };
+  const devUnlockAll = () => { ACH_DEFS.forEach(a => achievements[a.id]=true); save(KEYS.achievements,achievements); devLog('> All achievements unlocked'); toast('All achievements unlocked!','🏆'); };
+  const devDumpStorage = () => {
+    const data = { stats, history: history.length+' items', achievements, prefs };
+    devLog('> Storage dump:\n' + JSON.stringify(data, null, 2));
+    toast('Storage dumped to console','📋');
+  };
+  const devClearLog = () => { document.getElementById('dev-log').textContent = '> Log cleared\n'; };
+  const devTriggerAch = (id) => {
+    const def = ACH_DEFS.find(a => a.id === id);
+    if (!def) return;
+    achievements[id] = true;
+    save(KEYS.achievements, achievements);
+    showAchPopup(def);
+    devLog(`> Achievement triggered: ${id}`);
+  };
+
+  // ══════════════════════════════════════
+  //  INIT
+  // ══════════════════════════════════════
+  applyPrefs();
+  refreshHome();
+
+  return {
+    go, goBack,
+    setMode, setDiff,
+    selectAvatar, prepareSetup,
+    startGame, cellClick,
+    restartMatch, newMatch, confirmLeave,
+    suggestMove,
+    clearStats,
+    saveSetting, toggleDevMode, resetAll,
+    closeAchPopup,
+    // dev
+    devAddWin, devAddLoss, devAddStreak,
+    devUnlockAll, devDumpStorage, devClearLog, devTriggerAch,
+  };
+})();
+</script>
+</body>
+</html>
